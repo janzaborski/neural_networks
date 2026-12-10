@@ -1,3 +1,19 @@
+# P1 — MLP for regression and classification
+
+A Rust implementation of a multilayer perceptron trained with mini-batch SGD and backpropagation; experiments (regression, 2D classification, MNIST) are described by JSON configs and results are written to CSV/JSON for plotting in Python.
+
+```bash
+cargo build --release --manifest-path source/Cargo.toml
+cargo run --release --manifest-path source/Cargo.toml -- configs/mnist_quick.json
+pip install -r requirements.txt && python scripts/experiments.py   # experiment suite
+python scripts/plot_results.py                                     # figures
+latexmk -pdf raport.tex                                            # report
+```
+
+Detailed documentation (in Polish) follows below.
+
+---
+
 # nn — sieć MLP do regresji i klasyfikacji
 
 Program w Ruście, który trenuje sieć MLP (SGD + backpropagation) według opisu w pliku JSON
