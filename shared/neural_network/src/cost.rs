@@ -1,5 +1,5 @@
-use crate::math_utils::matrix::{MatRef, MatRefMut};
-use crate::math_utils::{Real, Scalar};
+use linalg::matrix::{MatRef, MatRefMut};
+use linalg::{Real, Scalar};
 
 pub trait Cost<T: Scalar> {
     fn cost(&self, a: MatRef<'_, T>, y: MatRef<'_, T>) -> f64;

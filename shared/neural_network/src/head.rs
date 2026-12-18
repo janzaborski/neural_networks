@@ -1,7 +1,7 @@
-use crate::math_utils::matrix::{MatRef, MatRefMut};
-use crate::math_utils::{Real, Scalar};
-use crate::neural_network::activation::{Activation, Softmax};
-use crate::neural_network::cost::{Cost, CrossEntropy};
+use crate::activation::{Activation, Softmax};
+use crate::cost::{Cost, CrossEntropy};
+use linalg::matrix::{MatRef, MatRefMut};
+use linalg::{Real, Scalar};
 
 pub trait Head<T: Scalar> {
     fn forward(&self, z: MatRef<'_, T>, a: MatRefMut<'_, T>);

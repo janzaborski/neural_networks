@@ -1,5 +1,5 @@
-use crate::math_utils::matrix::{MatRef, MatRefMut};
-use crate::math_utils::{Real, Scalar};
+use linalg::matrix::{MatRef, MatRefMut};
+use linalg::{Real, Scalar};
 
 pub trait Activation<T: Scalar> {
     fn forward(&self, z: MatRef<'_, T>, a: MatRefMut<'_, T>);

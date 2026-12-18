@@ -1,6 +1,6 @@
-use crate::math_utils::matrix::layout::Shape;
-use crate::math_utils::matrix::{Mat, MatRef, MatRefMut};
-use crate::math_utils::{Real, Scalar};
+use crate::matrix::layout::Shape;
+use crate::matrix::{Mat, MatRef, MatRefMut};
+use crate::{Real, Scalar};
 
 impl<T: Scalar> Mat<T> {
     pub fn scale_by(&mut self, a: T) {

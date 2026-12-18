@@ -3,8 +3,8 @@ pub mod ops;
 
 use std::ops::Range;
 
-use crate::math_utils::Scalar;
-use crate::math_utils::matrix::layout::{Layout, Shape};
+use crate::Scalar;
+use crate::matrix::layout::{Layout, Shape};
 
 pub struct Mat<T> {
     data: Vec<T>,
@@ -84,6 +84,21 @@ impl<T> Mat<T> {
 }
 
 impl<'a, T> MatRef<'a, T> {
+    pub fn from_slice(data: &'a [T], layout: Layout) -> Self {
+        assert!(
+            data.len() >= layout.required_len(),
+            "slice of {} elements too short for {}x{} with stride {}",
+            data.len(),
+            layout.rows(),
+            layout.cols(),
+            layout.stride()
+        );
+        Self {
+            data: &data[..layout.required_len()],
+            layout,
+        }
+    }
+
     pub fn layout(&self) -> Layout {
         self.layout
     }
@@ -120,6 +135,22 @@ impl<'a, T> MatRef<'a, T> {
 }
 
 impl<'a, T> MatRefMut<'a, T> {
+    pub fn from_slice_mut(data: &'a mut [T], layout: Layout) -> Self {
+        assert!(
+            data.len() >= layout.required_len(),
+            "slice of {} elements too short for {}x{} with stride {}",
+            data.len(),
+            layout.rows(),
+            layout.cols(),
+            layout.stride()
+        );
+        let len = layout.required_len();
+        Self {
+            data: &mut data[..len],
+            layout,
+        }
+    }
+
     pub fn layout(&self) -> Layout {
         self.layout
     }

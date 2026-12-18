@@ -1,5 +1,5 @@
-use crate::math_utils::Scalar;
-use crate::math_utils::matrix::{Mat, MatRef, MatRefMut};
+use linalg::Scalar;
+use linalg::matrix::{Mat, MatRef, MatRefMut};
 
 pub struct Params<T> {
     pub w: Mat<T>,

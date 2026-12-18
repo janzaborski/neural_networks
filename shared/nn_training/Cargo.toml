@@ -1,0 +1,10 @@
+[package]
+name = "nn_training"
+description = "Optimizers and training loop for neural_network"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+linalg.workspace = true
+neural_network.workspace = true
+rand.workspace = true

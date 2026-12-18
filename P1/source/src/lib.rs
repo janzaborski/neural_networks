@@ -1,9 +1,10 @@
 pub mod config;
 pub mod data;
 pub mod eval;
-pub mod math_utils;
-pub mod neural_network;
 pub mod training;
 
+pub use ::linalg as math_utils;
+pub use ::neural_network;
+
 #[cfg(feature = "asm-probe")]
-pub mod asm_probe;
+pub use ::linalg::asm_probe;

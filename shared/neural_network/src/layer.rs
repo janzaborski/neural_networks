@@ -1,9 +1,9 @@
-use crate::math_utils::Scalar;
-use crate::math_utils::matrix::layout::Shape;
-use crate::math_utils::matrix::ops::{gemm, gemm_at, gemm_bt};
-use crate::math_utils::matrix::{Mat, MatRef, MatRefMut};
-use crate::neural_network::gradient::Gradient;
-use crate::neural_network::params::Params;
+use crate::gradient::Gradient;
+use crate::params::Params;
+use linalg::Scalar;
+use linalg::matrix::layout::Shape;
+use linalg::matrix::ops::{gemm, gemm_at, gemm_bt};
+use linalg::matrix::{Mat, MatRef, MatRefMut};
 
 pub struct Layer<T> {
     p: Params<T>,

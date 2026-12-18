@@ -1,0 +1,10 @@
+[package]
+name = "neural_network"
+description = "MLP building blocks: layers, activations, costs, heads, backprop"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+linalg.workspace = true
+rand.workspace = true
+rand_distr.workspace = true

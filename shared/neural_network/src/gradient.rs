@@ -1,5 +1,5 @@
-use crate::math_utils::{Real, Scalar};
-use crate::neural_network::params::Params;
+use crate::params::Params;
+use linalg::{Real, Scalar};
 
 pub struct Gradient<T> {
     pub p: Params<T>,

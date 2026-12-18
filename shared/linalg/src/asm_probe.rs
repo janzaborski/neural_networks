@@ -1,5 +1,5 @@
-use crate::math_utils::matrix::ops::{gemm, gemm_at, gemm_bt};
-use crate::math_utils::matrix::{MatRef, MatRefMut};
+use crate::matrix::ops::{gemm, gemm_at, gemm_bt};
+use crate::matrix::{MatRef, MatRefMut};
 
 #[inline(never)]
 pub fn gemm_f64(

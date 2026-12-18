@@ -1,0 +1,18 @@
+[package]
+name = "nn-py"
+description = "Python bindings (PyO3 + numpy) over linalg and neural_network"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[lib]
+name = "nnpy"
+crate-type = ["cdylib"]
+
+[dependencies]
+linalg.workspace = true
+neural_network.workspace = true
+rand.workspace = true
+rand_chacha.workspace = true
+numpy = "0.30"
+pyo3 = { version = "0.30", features = ["extension-module", "abi3-py310"] }

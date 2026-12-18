@@ -1,0 +1,14 @@
+[build-system]
+requires = ["maturin>=1.8,<2"]
+build-backend = "maturin"
+
+[project]
+name = "nnpy"
+description = "Python bindings for the shared Rust linalg / neural_network crates"
+requires-python = ">=3.10"
+dependencies = ["numpy"]
+dynamic = ["version"]
+
+[tool.maturin]
+python-source = "python"
+module-name = "nnpy._native"

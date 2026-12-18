@@ -1,13 +1,12 @@
 use rand::{Rng, RngExt};
 use rand_distr::Normal;
 
-use crate::{
-    math_utils::{
-        Scalar,
-        matrix::{Mat, MatRef, layout::Shape},
-    },
-    neural_network::{activation::Activation, gradient::Gradient, head::Head, layer::Layer},
+use linalg::{
+    Scalar,
+    matrix::{Mat, MatRef, MatRefMut, layout::Shape},
 };
+
+use crate::{activation::Activation, gradient::Gradient, head::Head, layer::Layer};
 
 pub mod activation;
 pub mod cost;
@@ -23,14 +22,32 @@ pub struct NeuralNetwork<T, H, O> {
 }
 
 pub struct Workspace<T> {
+    capacity: usize,
+    rows: usize,
     z: Vec<Mat<T>>,
     a: Vec<Mat<T>>,
     delta: Vec<Mat<T>>,
 }
 
+fn top<T>(m: &Mat<T>, rows: usize) -> MatRef<'_, T> {
+    m.to_ref().subrows(0..rows)
+}
+
+fn top_mut<T>(m: &mut Mat<T>, rows: usize) -> MatRefMut<'_, T> {
+    m.to_ref_mut().split_at_row_mut(rows).0
+}
+
 impl<T> Workspace<T> {
+    pub fn capacity(&self) -> usize {
+        self.capacity
+    }
+
+    pub fn rows(&self) -> usize {
+        self.rows
+    }
+
     pub fn delta(&self, layer: usize) -> MatRef<'_, T> {
-        self.delta[layer].to_ref()
+        top(&self.delta[layer], self.rows)
     }
 }
 
@@ -68,6 +85,8 @@ impl<T: Scalar, H: Activation<T>, O: Head<T>> NeuralNetwork<T, H, O> {
         };
 
         Workspace {
+            capacity: batch,
+            rows: batch,
             z: alloc(),
             a: alloc(),
             delta: alloc(),
@@ -80,16 +99,25 @@ impl<T: Scalar, H: Activation<T>, O: Head<T>> NeuralNetwork<T, H, O> {
 
     pub fn forward(&self, x: MatRef<'_, T>, ws: &mut Workspace<T>) {
         let n_layers = self.layers.len();
+        let n = x.shape().rows();
+        assert!(
+            n <= ws.capacity,
+            "batch of {n} rows exceeds workspace capacity {}",
+            ws.capacity
+        );
+        ws.rows = n;
 
         for l in 0..n_layers {
-            let input = if l == 0 { x } else { ws.a[l - 1].to_ref() };
+            let input = if l == 0 { x } else { top(&ws.a[l - 1], n) };
 
-            self.layers[l].forward(input, ws.z[l].to_ref_mut());
+            self.layers[l].forward(input, top_mut(&mut ws.z[l], n));
 
+            let z = top(&ws.z[l], n);
+            let a = top_mut(&mut ws.a[l], n);
             if l < n_layers - 1 {
-                self.hidden.forward(ws.z[l].to_ref(), ws.a[l].to_ref_mut());
+                self.hidden.forward(z, a);
             } else {
-                self.head.forward(ws.z[l].to_ref(), ws.a[l].to_ref_mut());
+                self.head.forward(z, a);
             }
         }
     }
@@ -102,38 +130,45 @@ impl<T: Scalar, H: Activation<T>, O: Head<T>> NeuralNetwork<T, H, O> {
         grads: &mut [Gradient<T>],
     ) {
         let n_layers = self.layers.len();
+        let n = ws.rows;
+        assert!(
+            x.shape().rows() == n && y.shape().rows() == n,
+            "backward on {}/{} rows (x/y) after forward on {n}",
+            x.shape().rows(),
+            y.shape().rows()
+        );
 
         self.head.delta(
-            ws.z[n_layers - 1].to_ref(),
-            ws.a[n_layers - 1].to_ref(),
+            top(&ws.z[n_layers - 1], n),
+            top(&ws.a[n_layers - 1], n),
             y,
-            ws.delta[n_layers - 1].to_ref_mut(),
+            top_mut(&mut ws.delta[n_layers - 1], n),
         );
 
         for l in (0..n_layers).rev() {
             if l == 0 {
-                self.layers[0].backward(x, ws.delta[0].to_ref(), &mut grads[0], None);
+                self.layers[0].backward(x, top(&ws.delta[0], n), &mut grads[0], None);
             } else {
                 let (lower, upper) = ws.delta.split_at_mut(l);
 
                 self.layers[l].backward(
-                    ws.a[l - 1].to_ref(),
-                    upper[0].to_ref(),
+                    top(&ws.a[l - 1], n),
+                    top(&upper[0], n),
                     &mut grads[l],
-                    Some(lower[l - 1].to_ref_mut()),
+                    Some(top_mut(&mut lower[l - 1], n)),
                 );
 
                 self.hidden.backward(
-                    ws.z[l - 1].to_ref(),
-                    ws.a[l - 1].to_ref(),
-                    lower[l - 1].to_ref_mut(),
+                    top(&ws.z[l - 1], n),
+                    top(&ws.a[l - 1], n),
+                    top_mut(&mut lower[l - 1], n),
                 );
             }
         }
     }
 
     pub fn output<'a>(&self, ws: &'a Workspace<T>) -> MatRef<'a, T> {
-        ws.a.last().map(|a| a.to_ref()).unwrap()
+        top(ws.a.last().unwrap(), ws.rows)
     }
 
     pub fn cost(&self, ws: &Workspace<T>, y: MatRef<'_, T>) -> f64 {

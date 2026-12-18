@@ -1,0 +1,10 @@
+[package]
+name = "linalg"
+description = "Strided row-major matrices, element-wise ops and GEMM kernels"
+version.workspace = true
+edition.workspace = true
+
+[features]
+asm-probe = []
+
+[dependencies]

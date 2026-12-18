@@ -1,0 +1,16 @@
+[workspace]
+resolver = "3"
+members = ["linalg", "neural_network", "nn_training", "py"]
+default-members = ["linalg", "neural_network", "nn_training"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+
+[workspace.dependencies]
+linalg = { path = "linalg" }
+neural_network = { path = "neural_network" }
+nn_training = { path = "nn_training" }
+rand = "0.10.3"
+rand_chacha = "0.10.0"
+rand_distr = "0.6.0"

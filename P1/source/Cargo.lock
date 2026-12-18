@@ -96,6 +96,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b6d2cec3eae94f9f509c767b45932f1ada8350c4bdb85af2fcab4a3c14807981"
 
 [[package]]
+name = "linalg"
+version = "0.1.0"
+
+[[package]]
 name = "memchr"
 version = "2.8.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -105,12 +109,23 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 name = "neural_net"
 version = "0.1.0"
 dependencies = [
+ "linalg",
+ "neural_network",
  "rand",
  "rand_chacha",
  "rand_distr",
  "rayon",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "neural_network"
+version = "0.1.0"
+dependencies = [
+ "linalg",
+ "rand",
+ "rand_distr",
 ]
 
 [[package]]
