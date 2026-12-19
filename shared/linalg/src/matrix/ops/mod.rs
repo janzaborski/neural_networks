@@ -1,3 +1,7 @@
+pub mod gemm;
+
+pub use gemm::{gemm, gemm_at, gemm_bt};
+
 use crate::matrix::layout::Shape;
 use crate::matrix::{Mat, MatRef, MatRefMut};
 use crate::{Real, Scalar};
@@ -307,121 +311,4 @@ impl<'a, T: Real> MatRefMut<'a, T> {
         self.apply_normalization(&means, &stdevs);
         (means, stdevs)
     }
-}
-
-pub fn gemm<T: Scalar>(
-    alpha: T,
-    a: MatRef<'_, T>,
-    b: MatRef<'_, T>,
-    beta: T,
-    mut c: MatRefMut<'_, T>,
-) {
-    debug_assert!(
-        a.shape().cols() == b.shape().rows()
-            && a.shape().rows() == c.shape().rows()
-            && b.shape().cols() == c.shape().cols()
-    );
-
-    c.scale_by(beta);
-
-    if alpha == T::ZERO {
-        return;
-    }
-
-    a.into_row_iterator()
-        .zip(c.row_iterator_mut())
-        .for_each(|(r_a, r_c)| {
-            b.into_row_iterator()
-                .zip(r_a.iter())
-                .for_each(|(r_b, &e_a)| {
-                    let x = alpha * e_a;
-                    r_b.iter()
-                        .zip(r_c.iter_mut())
-                        .for_each(|(&e_b, e_c)| *e_c = e_b.mul_add(x, *e_c));
-                });
-        });
-}
-
-pub fn gemm_at<T: Scalar>(
-    alpha: T,
-    a: MatRef<'_, T>,
-    b: MatRef<'_, T>,
-    beta: T,
-    mut c: MatRefMut<'_, T>,
-) {
-    debug_assert!(
-        a.shape().rows() == b.shape().rows()
-            && a.shape().cols() == c.shape().rows()
-            && b.shape().cols() == c.shape().cols()
-    );
-
-    c.scale_by(beta);
-
-    if alpha == T::ZERO {
-        return;
-    }
-
-    a.into_row_iterator()
-        .zip(b.into_row_iterator())
-        .for_each(|(r_a, r_b)| {
-            r_a.iter()
-                .zip(c.row_iterator_mut())
-                .for_each(|(&e_a, r_c)| {
-                    let x = alpha * e_a;
-                    r_b.iter()
-                        .zip(r_c.iter_mut())
-                        .for_each(|(&e_b, e_c)| *e_c = e_b.mul_add(x, *e_c));
-                });
-        });
-}
-
-const DOT_LANES: usize = 16;
-
-#[inline]
-fn dot_slices<T: Scalar>(x: &[T], y: &[T]) -> T {
-    debug_assert!(x.len() == y.len());
-
-    let cx = x.chunks_exact(DOT_LANES);
-    let cy = y.chunks_exact(DOT_LANES);
-    let (rx, ry) = (cx.remainder(), cy.remainder());
-
-    let mut acc = [T::ZERO; DOT_LANES];
-    cx.zip(cy).for_each(|(bx, by)| {
-        for k in 0..DOT_LANES {
-            acc[k] = bx[k].mul_add(by[k], acc[k]);
-        }
-    });
-
-    let s = acc.iter().fold(T::ZERO, |s, &v| s + v);
-    rx.iter().zip(ry).fold(s, |s, (&a, &b)| a.mul_add(b, s))
-}
-
-pub fn gemm_bt<T: Scalar>(
-    alpha: T,
-    a: MatRef<'_, T>,
-    b: MatRef<'_, T>,
-    beta: T,
-    mut c: MatRefMut<'_, T>,
-) {
-    debug_assert!(
-        a.shape().cols() == b.shape().cols()
-            && a.shape().rows() == c.shape().rows()
-            && b.shape().rows() == c.shape().cols()
-    );
-
-    c.scale_by(beta);
-
-    if alpha == T::ZERO {
-        return;
-    }
-
-    a.into_row_iterator()
-        .zip(c.into_row_iterator_mut())
-        .for_each(|(r_a, r_c)| {
-            r_c.iter_mut()
-                .zip(b.into_row_iterator())
-                .for_each(|(e_c, r_b)| {
-                    *e_c = alpha.mul_add(dot_slices(r_a, r_b), *e_c);
-                });
-        });
 }

@@ -8,6 +8,7 @@ pub mod asm_probe;
 
 pub trait Scalar:
     Copy
+    + matrix::ops::gemm::GemmKernel
     + PartialOrd
     + Add<Output = Self>
     + Mul<Output = Self>
@@ -102,7 +103,13 @@ macro_rules! impl_float_via_f64 {
             fn is_finite(self) -> bool {
                 self.to_f64().is_finite()
             }
+            #[inline]
+            fn mul_add(self, a: Self, b: Self) -> Self {
+                Self::from_f64(self.to_f64().mul_add(a.to_f64(), b.to_f64()))
+            }
         }
+
+        $crate::impl_generic_kernel!($t, 4, 4);
 
         impl Real for $t {
             #[inline]
